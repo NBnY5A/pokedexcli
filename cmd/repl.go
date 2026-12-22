@@ -32,12 +32,12 @@ func startRepl(cfg *config) {
 	}
 	cfg.commands["map"] = cliCommand{
 		name:        "map",
-		description: "",
+		description: "Get the next page of locations",
 		callback:    commandMap,
 	}
 	cfg.commands["mapb"] = cliCommand{
 		name:        "mapb",
-		description: "",
+		description: "Get the previous page of locations",
 		callback:    commandMapb,
 	}
 
