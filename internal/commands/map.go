@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"encoding/json"
@@ -17,9 +17,9 @@ type location struct {
 
 const apiURL = "https://pokeapi.co/api/v2"
 
-func commandMap(cfg *config) error {
-	offset := &cfg.next
-	content, err := fetchData(apiURL, cfg.next, 20)
+func CommandMap(cfg *Config) error {
+	offset := &cfg.Next
+	content, err := fetchData(apiURL, cfg.Next, 20)
 	if err != nil {
 		return err
 	}
@@ -33,13 +33,13 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
-	offset := &cfg.previous
-	if cfg.previous <= 0 {
+func CommandMapb(cfg *Config) error {
+	offset := &cfg.Previous
+	if cfg.Previous <= 0 {
 		*offset = 0
 	}
 
-	content, err := fetchData(apiURL, cfg.previous, 20)
+	content, err := fetchData(apiURL, cfg.Previous, 20)
 	if err != nil {
 		return err
 	}
