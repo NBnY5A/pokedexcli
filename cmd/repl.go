@@ -9,6 +9,8 @@ import (
 
 type config struct {
 	commands map[string]cliCommand
+	next     int
+	previous int
 }
 
 type cliCommand struct {
@@ -28,6 +30,17 @@ func startRepl(cfg *config) {
 		description: "Exit the Pokedex",
 		callback:    commandExit,
 	}
+	cfg.commands["map"] = cliCommand{
+		name:        "map",
+		description: "",
+		callback:    commandMap,
+	}
+	cfg.commands["mapb"] = cliCommand{
+		name:        "mapb",
+		description: "",
+		callback:    commandMapb,
+	}
+
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -49,7 +62,6 @@ func startRepl(cfg *config) {
 		if err := cmd.callback(cfg); err != nil {
 			fmt.Printf("an error occurred when trying to execute %s command: %v\n", cmd.name, err)
 		}
-
 	}
 }
 
