@@ -7,63 +7,49 @@ import (
 	"strings"
 )
 
-type cli struct {
+type config struct {
 	commands map[string]cliCommand
 }
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(cfg *config) error
 }
 
-func NewCli() *cli {
-	return &cli{commands: make(map[string]cliCommand)}
-}
-
-func (c *cli) GetAllCommands() map[string]cliCommand {
-	return c.commands
-}
-
-func (c *cli) NewCliCommand(command cliCommand) {
-	c.commands[command.name] = command
-}
-
-func (c *cli) DeleteCommand(name string) {
-	delete(c.commands, name)
-}
-
-func startRepl() {
+func startRepl(cfg *config) {
+	cfg.commands["help"] = cliCommand{
+		name:        "help",
+		description: "Displays a help message",
+		callback:    commandHelp,
+	}
+	cfg.commands["exit"] = cliCommand{
+		name:        "exit",
+		description: "Exit the Pokedex",
+		callback:    commandExit,
+	}
 	scanner := bufio.NewScanner(os.Stdin)
-
-	cli := NewCli()
-
-	cli.NewCliCommand(cliCommand{"help", "Displays a help message", func() error {
-		return commandHelp(cli)
-	}})
-	cli.NewCliCommand(cliCommand{"exit", "Exit the Pokedex", commandExit})
 
 	for {
 		if ok := scanner.Scan(); !ok {
 			panic("something went wrong!")
 		}
 
-		text := scanner.Text()
-
-		words := cleanInput(text)
-
-		switch words[0] {
-		case "exit":
-			if err := cli.commands[words[0]].callback(); err != nil {
-				fmt.Printf("an error ocurred when tried to execute exit command")
-			}
-		case "help":
-			if err := cli.commands[words[0]].callback(); err != nil {
-				fmt.Printf("an error ocurred when tried to execute help command")
-			}
-		default:
-			fmt.Println("Unknown command")
+		words := cleanInput(scanner.Text())
+		if len(words) == 0 {
+			continue
 		}
+
+		cmd, exists := cfg.commands[words[0]]
+		if !exists {
+			fmt.Println("Unknown command")
+			continue
+		}
+
+		if err := cmd.callback(cfg); err != nil {
+			fmt.Printf("an error occurred when trying to execute %s command: %v\n", cmd.name, err)
+		}
+
 	}
 }
 
