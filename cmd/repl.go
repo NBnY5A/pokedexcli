@@ -7,26 +7,41 @@ import (
 	"strings"
 )
 
+type cli struct {
+	commands map[string]cliCommand
+}
+
 type cliCommand struct {
 	name        string
 	description string
 	callback    func() error
 }
 
-func NewCliCommand(name, description string, callback func() error) cliCommand {
-	return cliCommand{name: name, description: description, callback: callback}
+func NewCli() *cli {
+	return &cli{commands: make(map[string]cliCommand)}
+}
+
+func (c *cli) GetAllCommands() map[string]cliCommand {
+	return c.commands
+}
+
+func (c *cli) NewCliCommand(command cliCommand) {
+	c.commands[command.name] = command
+}
+
+func (c *cli) DeleteCommand(name string) {
+	delete(c.commands, name)
 }
 
 func startRepl() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	commands := make(map[string]cliCommand)
+	cli := NewCli()
 
-	help := NewCliCommand("help", "Displays a help message", commandHelp)
-	exit := NewCliCommand("exit", "Exit the Pokedex", commandExit)
-
-	commands["help"] = help
-	commands["exit"] = exit
+	cli.NewCliCommand(cliCommand{"help", "Displays a help message", func() error {
+		return commandHelp(cli)
+	}})
+	cli.NewCliCommand(cliCommand{"exit", "Exit the Pokedex", commandExit})
 
 	for {
 		if ok := scanner.Scan(); !ok {
@@ -39,11 +54,11 @@ func startRepl() {
 
 		switch words[0] {
 		case "exit":
-			if err := commands["exit"].callback(); err != nil {
+			if err := cli.commands[words[0]].callback(); err != nil {
 				fmt.Printf("an error ocurred when tried to execute exit command")
 			}
 		case "help":
-			if err := commands["help"].callback(); err != nil {
+			if err := cli.commands[words[0]].callback(); err != nil {
 				fmt.Printf("an error ocurred when tried to execute help command")
 			}
 		default:
