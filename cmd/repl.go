@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/NBnY5A/pokedexcli/internal/pokecache"
 )
 
 type config struct {
@@ -19,7 +21,7 @@ type cliCommand struct {
 	callback    func(cfg *config) error
 }
 
-func startRepl(cfg *config) {
+func startRepl(cfg *config, cache *pokecache.Cache) {
 	cfg.commands["help"] = cliCommand{
 		name:        "help",
 		description: "Displays a help message",
@@ -33,12 +35,16 @@ func startRepl(cfg *config) {
 	cfg.commands["map"] = cliCommand{
 		name:        "map",
 		description: "Get the next page of locations",
-		callback:    commandMap,
+		callback: func(cfg *config) error {
+			return commandMap(cfg, cache)
+		},
 	}
 	cfg.commands["mapb"] = cliCommand{
 		name:        "mapb",
 		description: "Get the previous page of locations",
-		callback:    commandMapb,
+		callback: func(cfg *config) error {
+			return commandMapb(cfg, cache)
+		},
 	}
 
 	scanner := bufio.NewScanner(os.Stdin)
