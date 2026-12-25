@@ -9,10 +9,18 @@ import (
 	"github.com/NBnY5A/pokedexcli/internal/pokecache"
 )
 
+type Pokemon struct {
+	Name           string `json:"name"`
+	BaseExperience int    `json:"base_experience"`
+	Height         int    `json:"height"`
+	Weight         int    `json:"weight"`
+}
+
 type config struct {
-	commands map[string]cliCommand
-	next     int
-	previous int
+	commands      map[string]cliCommand
+	next          int
+	previous      int
+	caughtPokemon map[string]Pokemon
 }
 
 type cliCommand struct {
@@ -55,6 +63,13 @@ func startRepl(cfg *config, cache *pokecache.Cache) {
 		description: "Explore some region to find out which pokemons that region have",
 		callback: func(cfg *config, args ...string) error {
 			return commandExplore(cfg, cache, args)
+		},
+	}
+	cfg.commands["catch"] = cliCommand{
+		name:        "catch",
+		description: "Attempt to catch a Pokemon",
+		callback: func(cfg *config, args ...string) error {
+			return commandCatch(cfg, cache, args)
 		},
 	}
 
