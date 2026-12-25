@@ -18,34 +18,47 @@ type config struct {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(cfg *config) error
+	callback    func(cfg *config, args ...string) error
 }
 
 func startRepl(cfg *config, cache *pokecache.Cache) {
 	cfg.commands["help"] = cliCommand{
 		name:        "help",
 		description: "Displays a help message",
-		callback:    commandHelp,
+		callback: func(cfg *config, args ...string) error {
+			return commandHelp(cfg)
+		},
 	}
 	cfg.commands["exit"] = cliCommand{
 		name:        "exit",
 		description: "Exit the Pokedex",
-		callback:    commandExit,
+		callback: func(cfg *config, args ...string) error {
+			return commandExit(cfg)
+		},
 	}
 	cfg.commands["map"] = cliCommand{
 		name:        "map",
 		description: "Get the next page of locations",
-		callback: func(cfg *config) error {
+		callback: func(cfg *config, args ...string) error {
 			return commandMap(cfg, cache)
 		},
 	}
 	cfg.commands["mapb"] = cliCommand{
 		name:        "mapb",
 		description: "Get the previous page of locations",
-		callback: func(cfg *config) error {
+		callback: func(cfg *config, args ...string) error {
 			return commandMapb(cfg, cache)
 		},
 	}
+	cfg.commands["explore"] = cliCommand{
+		name:        "explore",
+		description: "Explore some region to find out which pokemons that region have",
+		callback: func(cfg *config, args ...string) error {
+			return commandExplore(cfg, cache, args)
+		},
+	}
+
+	fmt.Print("Pokedex > ")
 
 	scanner := bufio.NewScanner(os.Stdin)
 
@@ -65,9 +78,11 @@ func startRepl(cfg *config, cache *pokecache.Cache) {
 			continue
 		}
 
-		if err := cmd.callback(cfg); err != nil {
+		if err := cmd.callback(cfg, words[1:]...); err != nil {
 			fmt.Printf("an error occurred when trying to execute %s command: %v\n", cmd.name, err)
 		}
+
+		fmt.Print("Pokedex > ")
 	}
 }
 

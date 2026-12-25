@@ -36,9 +36,6 @@ func commandMap(cfg *config, cache *pokecache.Cache) error {
 		cache.AddKey(fullUrl, content)
 		raw = content
 	}
-	// } else {
-	// 	log.Print("Retrieve data from cache")
-	// }
 
 	var location locationData
 
@@ -75,9 +72,6 @@ func commandMapb(cfg *config, cache *pokecache.Cache) error {
 		cache.AddKey(fullUrl, content)
 		raw = content
 	}
-	// } else {
-	// 	log.Print("Retrieve data from cache")
-	// }
 
 	var location locationData
 
