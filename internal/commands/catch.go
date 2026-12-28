@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"encoding/json"
@@ -10,7 +10,14 @@ import (
 	"github.com/NBnY5A/pokedexcli/internal/pokecache"
 )
 
-func commandCatch(cfg *config, cache *pokecache.Cache, args []string) error {
+type Pokemon struct {
+	Name           string `json:"name"`
+	BaseExperience int    `json:"base_experience"`
+	Height         int    `json:"height"`
+	Weight         int    `json:"weight"`
+}
+
+func CommandCatch(cfg *Config, cache *pokecache.Cache, args []string) error {
 	if len(args) < 1 {
 		return fmt.Errorf("you must provide a pokemon name")
 	}
@@ -56,7 +63,7 @@ func commandCatch(cfg *config, cache *pokecache.Cache, args []string) error {
 	}
 
 	fmt.Printf("%s was caught!\n", pokemon.Name)
-	cfg.caughtPokemon[pokemon.Name] = pokemon
+	cfg.CaughtPokemon[pokemon.Name] = pokemon
 
 	return nil
 }

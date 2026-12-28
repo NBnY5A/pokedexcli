@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"encoding/json"
@@ -19,16 +19,14 @@ type location struct {
 	Url  string `json:"url"`
 }
 
-const apiURL = "https://pokeapi.co/api/v2"
-
-func commandMap(cfg *config, cache *pokecache.Cache) error {
-	offset := &cfg.next
-	fullUrl := fmt.Sprintf("%s/location-area/?offset=%d&limit=%d", apiURL, cfg.next, 20)
+func CommandMap(cfg *Config, cache *pokecache.Cache) error {
+	offset := &cfg.Next
+	fullUrl := fmt.Sprintf("%s/location-area/?offset=%d&limit=%d", apiURL, cfg.Next, 20)
 
 	raw, ok := cache.Get(fullUrl)
 
 	if !ok {
-		content, err := fetchData(fullUrl, cfg.next, 20)
+		content, err := fetchData(fullUrl, cfg.Next, 20)
 		if err != nil {
 			return err
 		}
@@ -53,18 +51,18 @@ func commandMap(cfg *config, cache *pokecache.Cache) error {
 	return nil
 }
 
-func commandMapb(cfg *config, cache *pokecache.Cache) error {
-	offset := &cfg.previous
-	if cfg.previous <= 0 {
+func CommandMapb(cfg *Config, cache *pokecache.Cache) error {
+	offset := &cfg.Previous
+	if cfg.Previous <= 0 {
 		*offset = 0
 	}
 
-	fullUrl := fmt.Sprintf("%s/location-area/?offset=%d&limit=%d", apiURL, cfg.previous, 20)
+	fullUrl := fmt.Sprintf("%s/location-area/?offset=%d&limit=%d", apiURL, cfg.Previous, 20)
 
 	raw, ok := cache.Get(fullUrl)
 
 	if !ok {
-		content, err := fetchData(fullUrl, cfg.previous, 20)
+		content, err := fetchData(fullUrl, cfg.Previous, 20)
 		if err != nil {
 			return err
 		}

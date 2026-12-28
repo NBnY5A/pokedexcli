@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"encoding/json"
@@ -18,7 +18,7 @@ type locationAreaEncounter struct {
 	} `json:"pokemon_encounters"`
 }
 
-func commandExplore(cfg *config, cache *pokecache.Cache, args []string) error {
+func CommandExplore(cfg *Config, cache *pokecache.Cache, args []string) error {
 	if len(args) < 1 {
 		return fmt.Errorf("you must provide a location name")
 	}
